@@ -34,6 +34,8 @@ function App() {
           newValue={newValue} 
           splitView={true} 
           useDarkTheme={false}
+          hideLineNumbers={true}
+          showDiffOnly={false}
         />
       </div>
     </div>
