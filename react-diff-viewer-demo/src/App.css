@@ -1,9 +1,25 @@
 .container {
-  max-width: 95vw;
+  max-width: 70vw;
+  /* 画面幅の70%を最大値にする */
   width: 100%;
+  /* 狭い画面ではレスポンシブに縮む */
   margin: 0 auto;
-  padding: 20px;
+  padding: 20px 20px 40px;
+  /* 下部に少し余白を持たせる */
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  /* 1画面に収めるための設定 */
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  box-sizing: border-box;
+}
+
+/* 上部のテキストや入力欄が潰れないようにする */
+h2,
+p,
+.input-container {
+  flex-shrink: 0;
 }
 
 h2 {
@@ -37,7 +53,172 @@ textarea {
 }
 
 .diff-viewer-container {
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  overflow: hidden;
+  /* テーブルを包む外枠自体は透明にして影も消す */
+  position: relative;
+  border: none;
+  background-color: transparent;
+  box-shadow: none;
+  z-index: 1;
+
+  /* 余った高さをすべて使い、縮小バグを防ぐ */
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 内部のスクロール領域 */
+.diff-scroll-wrapper {
+  flex: 1;
+  overflow: auto;
+  /* 縦横スクロール可能に */
+  border-radius: 12px;
+}
+
+/* テーブルを包むラッパー。テーブルと完全に同じ幅になります */
+.diff-card-wrapper {
+  position: relative;
+  min-width: 100%;
+  width: fit-content;
+}
+
+/* カードを描画するためのスタイル設定。
+   テーブル要素自体に背景カードを描画することで、横幅が伸縮しても絶対にズレないようにします */
+.diff-viewer-container table {
+  background-color: transparent !important;
+  position: relative;
+  z-index: 1;
+  width: 100% !important;
+}
+
+/* 左右のコンテンツ列（3列目と6列目）を同じ幅（50%）に強制する。
+   これにより、テキストの長さに左右されず、常に完璧な50:50の分割が維持されます。
+   結果として、背景カード(calc(50% - 16px))とのズレが完全に解消されます */
+.diff-viewer-container tr > td:nth-child(3),
+.diff-viewer-container tr > td:nth-child(6) {
+  width: 50% !important;
+}
+
+/* 左側のカード背景（枠線は付けない） */
+.diff-viewer-container table::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(50% - 16px);
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+  z-index: -1;
+}
+
+/* 右側のカード背景（枠線は付けない） */
+.diff-viewer-container table::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: calc(50% - 16px);
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+  z-index: -1;
+}
+
+/* --- カードの枠線（ボーダー）を最前面に描画するオーバーレイ --- */
+.diff-card-borders {
+  position: absolute;
+  top: 0; bottom: 0; left: 0; right: 0;
+  pointer-events: none; /* マウス操作を邪魔しない */
+  z-index: 10; /* テーブルの文字や背景色よりも手前に表示する */
+  
+  /* 中央の32pxの隙間を、背景色(#f8f9fa)で強制的に塗りつぶすマスク。
+     これにより、tdの背景色がborder-collapseの影響で隙間に漏れ出たとしても、
+     このマスクが上から完全に隠してくれるため、どの行でも確実に隙間が空きます！ */
+  background: linear-gradient(to right, 
+    transparent 0%, 
+    transparent calc(50% - 16px), 
+    #f8f9fa calc(50% - 16px), 
+    #f8f9fa calc(50% + 16px), 
+    transparent calc(50% + 16px), 
+    transparent 100%
+  );
+}
+
+/* 左カードの枠線 */
+.diff-card-borders::before {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: calc(50% - 16px);
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+/* 右カードの枠線 */
+.diff-card-borders::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; right: 0;
+  width: calc(50% - 16px);
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+/* --- テーブル側の隙間設定 --- */
+/* 4列目（右側の開始位置）のボーダーを透明にして、テーブル内のレイアウトとして物理的な32pxの隙間を確保する。
+   （背景色がここに滲み出た分は、先ほどのオーバーレイマスクで隠します） */
+.diff-viewer-container tr>td:nth-child(4) {
+  border-left: 32px solid transparent !important;
+}
+
+.diff-viewer-container tr>td[class*="-titleBlock"]:nth-child(2) {
+  border-left: 32px solid transparent !important;
+}
+
+/* --- 折りたたみ行（Code Fold）のスタイル調整 --- */
+/* デフォルトではtbodyやtrに背景色がついている場合があり、それが隙間を跨いでしまうため、
+   テーブル内部のベース背景を完全に透明化する */
+.diff-viewer-container table tbody,
+.diff-viewer-container table tr[class*="-code-fold"] {
+  background-color: transparent !important;
+}
+
+/* 代わりに個々のtdに薄い青色を設定する。
+   nth-child(4) には border-left: transparent があるが、border-collapseの影響で滲むため、
+   後ほどオーバーレイで隙間を隠します */
+.diff-viewer-container table tr[class*="-code-fold"]>td {
+  background-color: #f1f8ff !important;
+  border-bottom: 1px solid #e1eaf2 !important;
+}
+
+/* カスタム折りたたみメッセージ（左側に表示されます） */
+.custom-fold-message {
+  padding: 8px 20px;
+  margin: 8px auto;
+  text-align: center;
+  color: #4b5563;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 9999px;
+  /* ピル型 */
+  width: fit-content;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+  position: relative;
+  z-index: 10;
+}
+
+.custom-fold-message:hover {
+  background-color: #f8fafc;
+  color: #0f172a;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
 }
