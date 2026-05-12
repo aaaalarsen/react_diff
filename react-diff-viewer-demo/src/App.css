@@ -6,7 +6,6 @@
   margin: 0 auto;
   padding: 20px 20px 40px;
   /* 下部に少し余白を持たせる */
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
   /* 1画面に収めるための設定 */
   display: flex;
@@ -32,6 +31,10 @@ h2 {
   margin-bottom: 30px;
 }
 
+.input-container textarea {
+  font-family: inherit;
+}
+
 .input-box {
   flex: 1;
 }
@@ -53,6 +56,8 @@ textarea {
 }
 
 .diff-viewer-container {
+  text-align: left; /* 差分テキストが中央寄せになるのを防ぐ */
+
   /* テーブルを包む外枠自体は透明にして影も消す */
   position: relative;
   border: none;
@@ -80,6 +85,7 @@ textarea {
   position: relative;
   min-width: 100%;
   width: fit-content;
+  margin-bottom: 20px;
 }
 
 /* カードを描画するためのスタイル設定。
@@ -94,8 +100,8 @@ textarea {
 /* 左右のコンテンツ列（3列目と6列目）を同じ幅（50%）に強制する。
    これにより、テキストの長さに左右されず、常に完璧な50:50の分割が維持されます。
    結果として、背景カード(calc(50% - 16px))とのズレが完全に解消されます */
-.diff-viewer-container tr > td:nth-child(3),
-.diff-viewer-container tr > td:nth-child(6) {
+.diff-viewer-container tr>td:nth-child(3),
+.diff-viewer-container tr>td:nth-child(6) {
   width: 50% !important;
 }
 
@@ -130,28 +136,34 @@ textarea {
 /* --- カードの枠線（ボーダー）を最前面に描画するオーバーレイ --- */
 .diff-card-borders {
   position: absolute;
-  top: 0; bottom: 0; left: 0; right: 0;
-  pointer-events: none; /* マウス操作を邪魔しない */
-  z-index: 10; /* テーブルの文字や背景色よりも手前に表示する */
-  
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  /* マウス操作を邪魔しない */
+  z-index: 10;
+  /* テーブルの文字や背景色よりも手前に表示する */
+
   /* 中央の32pxの隙間を、背景色(#f8f9fa)で強制的に塗りつぶすマスク。
      これにより、tdの背景色がborder-collapseの影響で隙間に漏れ出たとしても、
      このマスクが上から完全に隠してくれるため、どの行でも確実に隙間が空きます！ */
-  background: linear-gradient(to right, 
-    transparent 0%, 
-    transparent calc(50% - 16px), 
-    #f8f9fa calc(50% - 16px), 
-    #f8f9fa calc(50% + 16px), 
-    transparent calc(50% + 16px), 
-    transparent 100%
-  );
+  background: linear-gradient(to right,
+      transparent 0%,
+      transparent calc(50% - 16px),
+      #f8f9fa calc(50% - 16px),
+      #f8f9fa calc(50% + 16px),
+      transparent calc(50% + 16px),
+      transparent 100%);
 }
 
 /* 左カードの枠線 */
 .diff-card-borders::before {
   content: "";
   position: absolute;
-  top: 0; bottom: 0; left: 0;
+  top: 0;
+  bottom: 0;
+  left: 0;
   width: calc(50% - 16px);
   border: 1px solid #e5e7eb;
   border-radius: 12px;
@@ -162,7 +174,9 @@ textarea {
 .diff-card-borders::after {
   content: "";
   position: absolute;
-  top: 0; bottom: 0; right: 0;
+  top: 0;
+  bottom: 0;
+  right: 0;
   width: calc(50% - 16px);
   border: 1px solid #e5e7eb;
   border-radius: 12px;
@@ -221,4 +235,9 @@ textarea {
   color: #0f172a;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
   transform: translateY(-1px);
+}
+
+/* 差分ビューワーの中の文字も、強制的に Noto Sans JP で上書きする */
+.container, .container * {
+  font-family: "Noto Sans JP", sans-serif !important;
 }

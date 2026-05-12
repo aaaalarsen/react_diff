@@ -1,8 +1,8 @@
 :root {
   --text: #334155;
   --bg: #f8f9fa; /* 目に優しいオフホワイト */
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --sans: 'Noto Sans JP', sans-serif;
+  --heading: 'Noto Sans JP', sans-serif;
 
   font: 18px/145% var(--sans);
   letter-spacing: 0.18px;

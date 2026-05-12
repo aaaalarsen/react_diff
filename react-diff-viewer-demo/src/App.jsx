@@ -120,7 +120,7 @@ function calculateTotalSum(a, b, c) {
     <div className="container">
       <h2>React Diff Viewer Demo</h2>
       <p>上のテキストボックスを編集すると、下のビューワーに差分が表示されます。</p>
-      
+
       <div className="input-container">
         <div className="input-box">
           <h3>元のテキスト (Old)</h3>
